@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Utkarsh Sharma — Software Developer</title>
+<meta name="description" content="Portfolio of Utkarsh Sharma, aspiring software developer, DSA solver and open source enthusiast." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:        #0b0e14;
+    --panel:     #10141c;
+    --panel-2:   #151a24;
+    --line:      #232938;
+    --text:      #cdd6e4;
+    --text-dim:  #6c7789;
+    --purple:    #c792ea;
+    --green:     #7ee787;
+    --blue:      #82aaff;
+    --amber:     #f5c26b;
+    --red:       #ff8383;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+    --sans: 'Inter', system-ui, sans-serif;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity:0.25;
+    pointer-events:none;
+    z-index:0;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  ::selection{ background:var(--purple); color:#0b0e14; }
+
+  /* ---------- Scrollbar ---------- */
+  ::-webkit-scrollbar{ width:10px; }
+  ::-webkit-scrollbar-track{ background:var(--bg); }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:6px; }
+
+  /* ---------- Window chrome / tab bar ---------- */
+  .titlebar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; gap:0;
+    background:var(--panel);
+    border-bottom:1px solid var(--line);
+    backdrop-filter: blur(8px);
+  }
+  .titlebar-dots{
+    display:flex; gap:8px;
+    padding:0 18px;
+    height:44px; align-items:center;
+    border-right:1px solid var(--line);
+  }
+  .dot{ width:11px; height:11px; border-radius:50%; }
+  .dot.r{ background:#ff5f57; }
+  .dot.y{ background:#febc2e; }
+  .dot.g{ background:#28c840; }
+
+  .tabs{
+    display:flex; overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{ display:none; }
+
+  .tab{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text-dim);
+    padding:0 18px;
+    height:44px;
+    display:flex; align-items:center; gap:8px;
+    white-space:nowrap;
+    border-right:1px solid var(--line);
+    cursor:pointer;
+    transition:color .2s, background .2s;
+    position:relative;
+  }
+  .tab:hover{ color:var(--text); background:var(--panel-2); }
+  .tab.active{ color:var(--text); background:var(--bg); }
+  .tab.active::after{
+    content:""; position:absolute; left:0; right:0; bottom:-1px; height:2px;
+    background:var(--blue);
+  }
+  .tab .dotstat{ width:6px; height:6px; border-radius:50%; background:var(--amber); flex-shrink:0; }
+
+  .titlebar-meta{
+    margin-left:auto;
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-dim);
+    padding:0 20px;
+    white-space:nowrap;
+    display:none;
+  }
+  @media(min-width:800px){ .titlebar-meta{ display:block; } }
+
+  /* ---------- Shared section shell (editor pane look) ---------- */
+  .pane{
+    position:relative; z-index:1;
+    max-width:980px;
+    margin:0 auto;
+    padding:88px 28px 96px 64px;
+    border-left:1px solid var(--line);
+  }
+  .gutter-line{
+    position:absolute; left:0; top:0; bottom:0; width:56px;
+    font-family:var(--mono); font-size:12px; color:var(--line);
+    display:flex; flex-direction:column; align-items:flex-end;
+    padding:88px 16px 0 0;
+    user-select:none;
+  }
+  .gutter-line span{ display:block; height:1.6em; line-height:1.6em; }
+
+  .eyebrow{
+    font-family:var(--mono); font-size:13px; color:var(--green);
+    display:flex; align-items:center; gap:10px; margin-bottom:18px;
+  }
+  .eyebrow::before{ content:"//"; color:var(--text-dim); }
+
+  h2.headline{
+    font-family:var(--mono);
+    font-weight:700;
+    font-size:clamp(28px, 4vw, 40px);
+    color:var(--text);
+    margin-bottom:8px;
+    letter-spacing:-0.02em;
+  }
+  h2.headline .kw{ color:var(--purple); }
+  h2.headline .fn{ color:var(--blue); }
+  h2.headline .str{ color:var(--green); }
+
+  .sub{ color:var(--text-dim); font-size:15px; margin-bottom:40px; max-width:60ch; }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    padding-top:64px;
+  }
+  .hero-term{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,0.6);
+  }
+  .hero-term-bar{
+    display:flex; align-items:center; gap:8px;
+    padding:12px 16px;
+    border-bottom:1px solid var(--line);
+    background:var(--panel-2);
+  }
+  .hero-term-bar span.fname{
+    margin-left:10px; font-family:var(--mono); font-size:12px; color:var(--text-dim);
+  }
+  .hero-term-body{
+    padding:28px 26px 34px;
+    font-family:var(--mono);
+    font-size:clamp(13px,2vw,16px);
+  }
+  .hero-term-body .ln{ color:var(--text-dim); display:inline-block; width:22px; user-select:none; }
+  .hero-term-body .row{ white-space:pre-wrap; }
+  .tok-kw{ color:var(--purple); }
+  .tok-var{ color:var(--blue); }
+  .tok-str{ color:var(--green); }
+  .tok-key{ color:var(--text); }
+  .tok-punc{ color:var(--text-dim); }
+  .tok-com{ color:var(--text-dim); font-style:italic; }
+  .cursor{
+    display:inline-block; width:8px; height:1.1em; background:var(--amber);
+    vertical-align:text-bottom; margin-left:2px;
+    animation:blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  .hero-tagline{
+    margin-top:28px;
+    font-size:15px; color:var(--text-dim); max-width:56ch;
+  }
+  .hero-cta{
+    display:flex; gap:12px; margin-top:28px; flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--mono); font-size:13px;
+    padding:11px 18px; border-radius:6px;
+    border:1px solid var(--line);
+    display:inline-flex; align-items:center; gap:8px;
+    transition:transform .15s, border-color .15s, background .15s;
+  }
+  .btn:hover{ transform:translateY(-2px); border-color:var(--blue); }
+  .btn.primary{ background:var(--blue); color:#0b0e14; border-color:var(--blue); font-weight:600; }
+  .btn.primary:hover{ background:#9cc0ff; }
+  .btn img{ width:16px; height:16px; }
+
+  /* ---------- About list ---------- */
+  .about-obj{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:26px 28px;
+    font-family:var(--mono);
+    font-size:14px;
+  }
+  .about-obj .row{ margin-bottom:10px; }
+  .about-obj .row:last-child{ margin-bottom:0; }
+
+  /* ---------- Skills ---------- */
+  .skill-group{ margin-bottom:34px; }
+  .skill-group h3{
+    font-family:var(--mono); font-size:13px; color:var(--amber);
+    margin-bottom:14px; letter-spacing:0.02em;
+    display:flex; align-items:center; gap:8px;
+  }
+  .skill-group h3::before{ content:"▸"; color:var(--text-dim); }
+  .skill-icons img{ border-radius:8px; transition:transform .2s; }
+  .skill-icons{ display:flex; flex-wrap:wrap; gap:14px; }
+  .skill-icons a:hover img{ transform:translateY(-4px); }
+
+  /* ---------- Stats ---------- */
+  .stats-grid{
+    display:grid; grid-template-columns:1fr; gap:18px;
+  }
+  @media(min-width:700px){ .stats-grid{ grid-template-columns:1fr 1fr; } }
+  .stat-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:6px; overflow:hidden;
+  }
+  .stat-card img{ width:100%; display:block; border-radius:6px; }
+  .stat-card.full{ grid-column:1/-1; }
+
+  /* ---------- Projects ---------- */
+  .proj-grid{ display:grid; gap:16px; grid-template-columns:1fr; }
+  @media(min-width:640px){ .proj-grid{ grid-template-columns:1fr 1fr; } }
+  .proj-card{
+    background:var(--panel); border:1px dashed var(--line); border-radius:10px;
+    padding:22px; position:relative;
+    transition:border-color .2s, background .2s;
+  }
+  .proj-card:hover{ border-color:var(--purple); background:var(--panel-2); }
+  .proj-card .tag{
+    font-family:var(--mono); font-size:11px; color:var(--bg);
+    background:var(--amber); display:inline-block; padding:2px 8px; border-radius:4px;
+    margin-bottom:12px; font-weight:700;
+  }
+  .proj-card h4{ font-family:var(--mono); font-size:15px; margin-bottom:8px; color:var(--text); }
+  .proj-card p{ font-size:13px; color:var(--text-dim); }
+
+  /* ---------- Goals ---------- */
+  .goals{ list-style:none; }
+  .goals li{
+    display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--line);
+    font-size:14.5px;
+  }
+  .goals li:last-child{ border-bottom:none; }
+  .goals .chk{
+    font-family:var(--mono); color:var(--green); flex-shrink:0;
+  }
+
+  /* ---------- Contact ---------- */
+  .contact-term{
+    background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:28px 26px; font-family:var(--mono); font-size:14px;
+  }
+  .contact-term .line{ margin-bottom:12px; }
+  .contact-term .prompt{ color:var(--green); }
+  .contact-term .cmd{ color:var(--text); }
+  .contact-links{ display:flex; gap:14px; margin-top:20px; flex-wrap:wrap; }
+
+  footer{
+    text-align:center; padding:40px 20px 60px;
+    font-family:var(--mono); font-size:12px; color:var(--text-dim);
+    position:relative; z-index:1;
+  }
+  footer .heart{ color:var(--red); }
+
+  @media (max-width:640px){
+    .pane{ padding-left:44px; }
+    .gutter-line{ width:36px; padding-right:8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .cursor{ animation:none; }
+    *{ transition:none !important; animation-duration:0.001s !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="titlebar-dots">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+  </div>
+  <div class="tabs" id="tabs">
+    <div class="tab active" data-target="#about"><span class="dotstat"></span>about.js</div>
+    <div class="tab" data-target="#skills">skills.json</div>
+    <div class="tab" data-target="#stats">stats.log</div>
+    <div class="tab" data-target="#projects">projects.md</div>
+    <div class="tab" data-target="#goals">goals.todo</div>
+    <div class="tab" data-target="#contact">contact.sh</div>
+  </div>
+  <div class="titlebar-meta">utf-8 · LF · main*</div>
+</div>
+
+<!-- HERO -->
+<section class="pane hero" id="hero" style="border-left:none;">
+  <div class="hero-term">
+    <div class="hero-term-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span class="fname">~/portfolio/whoami.js</span>
+    </div>
+    <div class="hero-term-body" id="typewriter"></div>
+  </div>
+
+  <p class="hero-tagline">Aspiring software developer who spends most nights between LeetCode problems and half-finished MERN side projects. Currently leveling up on system design and looking for a team to build with.</p>
+
+  <div class="hero-cta">
+    <a class="btn primary" href="https://www.linkedin.com/in/utkarsh-sharma-86b424383/" target="_blank" rel="noopener">
+      <img src="https://skillicons.dev/icons?i=linkedin" alt=""/> Connect on LinkedIn
+    </a>
+    <a class="btn" href="https://github.com/Utkarshsharma962" target="_blank" rel="noopener">
+      <img src="https://skillicons.dev/icons?i=github" alt=""/> View GitHub
+    </a>
+    <a class="btn" href="https://leetcode.com/u/UtkarshSharma95/" target="_blank" rel="noopener">
+      LeetCode ↗
+    </a>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="pane" id="about">
+  <div class="gutter-line" id="gl-about"></div>
+  <p class="eyebrow">01 — about</p>
+  <h2 class="headline"><span class="kw">const</span> <span class="fn">developer</span> <span class="tok-punc">=</span> {}</h2>
+  <p class="sub">A quick snapshot of who I am, in the only format that felt right.</p>
+
+  <div class="about-obj">
+    <div class="row"><span class="tok-punc">{</span></div>
+    <div class="row">&nbsp;&nbsp;<span class="tok-key">name</span><span class="tok-punc">:</span> <span class="tok-str">"Utkarsh Sharma"</span><span class="tok-punc">,</span></div>
+    <div class="row">&nbsp;&nbsp;<span class="tok-key">role</span><span class="tok-punc">:</span> <span class="tok-str">"Aspiring Software Developer"</span><span class="tok-punc">,</span></div>
+    <div class="row">&nbsp;&nbsp;<span class="tok-key">focus</span><span class="tok-punc">:</span> <span class="tok-punc">[</span><span class="tok-str">"Full Stack Development"</span><span class="tok-punc">,</span> <span class="tok-str">"Data Structures & Algorithms"</span><span class="tok-punc">,</span> <span class="tok-str">"Open Source"</span><span class="tok-punc">]</span><span class="tok-punc">,</span></div>
+    <div class="row">&nbsp;&nbsp;<span class="tok-key">currentlyImproving</span><span class="tok-punc">:</span> <span class="tok-str">"problem solving & development skills"</span><span class="tok-punc">,</span></div>
+    <div class="row">&nbsp;&nbsp;<span class="tok-key">openTo</span><span class="tok-punc">:</span> <span class="tok-str">"collaborating on innovative projects"</span><span class="tok-punc">,</span></div>
+    <div class="row">&nbsp;&nbsp;<span class="tok-key">reachMeVia</span><span class="tok-punc">:</span> <span class="tok-str">"LinkedIn"</span><span class="tok-punc">,</span></div>
+    <div class="row">&nbsp;&nbsp;<span class="tok-key">motto</span><span class="tok-punc">:</span> <span class="tok-str">"Consistency beats motivation."</span></div>
+    <div class="row"><span class="tok-punc">}</span></div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="pane" id="skills">
+  <div class="gutter-line" id="gl-skills"></div>
+  <p class="eyebrow">02 — stack</p>
+  <h2 class="headline"><span class="kw">import</span> <span class="fn">stack</span> <span class="tok-punc">from</span> <span class="str">"./skills"</span></h2>
+  <p class="sub">The languages, frameworks and tools I reach for most.</p>
+
+  <div class="skill-group">
+    <h3>languages</h3>
+    <div class="skill-icons"><img src="https://skillicons.dev/icons?i=cpp,c,java,python,javascript,typescript" alt="C++, C, Java, Python, JavaScript, TypeScript"/></div>
+  </div>
+  <div class="skill-group">
+    <h3>frontend</h3>
+    <div class="skill-icons"><img src="https://skillicons.dev/icons?i=html,css,react,nextjs,tailwind,bootstrap" alt="HTML, CSS, React, Next.js, Tailwind, Bootstrap"/></div>
+  </div>
+  <div class="skill-group">
+    <h3>backend</h3>
+    <div class="skill-icons"><img src="https://skillicons.dev/icons?i=nodejs,express" alt="Node.js, Express"/></div>
+  </div>
+  <div class="skill-group">
+    <h3>database</h3>
+    <div class="skill-icons"><img src="https://skillicons.dev/icons?i=mongodb,mysql,postgresql" alt="MongoDB, MySQL, PostgreSQL"/></div>
+  </div>
+  <div class="skill-group">
+    <h3>tools</h3>
+    <div class="skill-icons"><img src="https://skillicons.dev/icons?i=git,github,vscode,postman,docker,firebase" alt="Git, GitHub, VS Code, Postman, Docker, Firebase"/></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="pane" id="stats">
+  <div class="gutter-line" id="gl-stats"></div>
+  <p class="eyebrow">03 — activity</p>
+  <h2 class="headline"><span class="kw">run</span> <span class="fn">git log</span> <span class="tok-punc">--stats</span></h2>
+  <p class="sub">GitHub activity and LeetCode progress, pulled live.</p>
+
+  <div class="stats-grid">
+    <div class="stat-card"><img loading="lazy" src="https://github-readme-stats.vercel.app/api?username=Utkarshsharma962&show_icons=true&theme=tokyonight&bg_color=10141c&hide_border=true" alt="GitHub stats for Utkarshsharma962"/></div>
+    <div class="stat-card"><img loading="lazy" src="https://github-readme-stats.vercel.app/api/top-langs/?username=Utkarshsharma962&layout=compact&theme=tokyonight&bg_color=10141c&hide_border=true" alt="Top languages for Utkarshsharma962"/></div>
+    <div class="stat-card full"><img loading="lazy" src="https://github-readme-streak-stats.herokuapp.com/?user=Utkarshsharma962&theme=tokyonight&background=10141c&border=232938" alt="GitHub streak stats for Utkarshsharma962"/></div>
+    <div class="stat-card full">
+      <a href="https://leetcode.com/u/UtkarshSharma95/" target="_blank" rel="noopener">
+        <img loading="lazy" src="https://leetcard.jacoblin.cool/UtkarshSharma95?theme=dark&font=Karma&ext=heatmap" alt="LeetCode stats for UtkarshSharma95"/>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="pane" id="projects">
+  <div class="gutter-line" id="gl-projects"></div>
+  <p class="eyebrow">04 — projects</p>
+  <h2 class="headline"><span class="kw">export</span> <span class="fn">featuredWork</span></h2>
+  <p class="sub">Slots reserved for the work that best represents where I'm headed — swap these in as they ship.</p>
+
+  <div class="proj-grid">
+    <div class="proj-card">
+      <span class="tag">full stack</span>
+      <h4>🚀 Add your best Full Stack Project</h4>
+      <p>Link a live deploy + repo, and describe the problem it solves.</p>
+    </div>
+    <div class="proj-card">
+      <span class="tag">ai / ml</span>
+      <h4>🤖 Add your AI/ML Project</h4>
+      <p>Model, dataset, and the outcome you were optimizing for.</p>
+    </div>
+    <div class="proj-card">
+      <span class="tag">mern</span>
+      <h4>📱 Add your MERN Stack Project</h4>
+      <p>What it does, who it's for, and what you'd improve next.</p>
+    </div>
+    <div class="proj-card">
+      <span class="tag">open source</span>
+      <h4>💡 Add your Open Source Contributions</h4>
+      <p>PRs merged, issues closed, or a project you maintain.</p>
+    </div>
+  </div>
+</section>
+
+<!-- GOALS -->
+<section class="pane" id="goals">
+  <div class="gutter-line" id="gl-goals"></div>
+  <p class="eyebrow">05 — roadmap</p>
+  <h2 class="headline"><span class="kw">const</span> <span class="fn">goals</span> <span class="tok-punc">=</span> []</h2>
+  <p class="sub">What I'm actively working toward right now.</p>
+
+  <ul class="goals">
+    <li><span class="chk">[ ]</span> Solve more DSA problems, consistently</li>
+    <li><span class="chk">[ ]</span> Build scalable full stack applications</li>
+    <li><span class="chk">[ ]</span> Contribute to open source projects</li>
+    <li><span class="chk">[ ]</span> Learn system design & cloud technologies</li>
+  </ul>
+</section>
+
+<!-- CONTACT -->
+<section class="pane" id="contact">
+  <div class="gutter-line" id="gl-contact"></div>
+  <p class="eyebrow">06 — contact</p>
+  <h2 class="headline"><span class="kw">$</span> <span class="fn">./say-hello.sh</span></h2>
+  <p class="sub">Reach out — I'm always up for talking about a project, a problem, or an opportunity.</p>
+
+  <div class="contact-term">
+    <div class="line"><span class="prompt">➜</span> <span class="cmd">echo $LINKEDIN</span></div>
+    <div class="line" style="color:var(--text-dim); margin-left:20px;">linkedin.com/in/utkarsh-sharma-86b424383</div>
+    <div class="line"><span class="prompt">➜</span> <span class="cmd">echo $GITHUB</span></div>
+    <div class="line" style="color:var(--text-dim); margin-left:20px;">github.com/Utkarshsharma962</div>
+    <div class="line"><span class="prompt">➜</span> <span class="cmd">echo $LEETCODE</span></div>
+    <div class="line" style="color:var(--text-dim); margin-left:20px;">leetcode.com/u/UtkarshSharma95</div>
+
+    <div class="contact-links">
+      <a class="btn primary" href="https://www.linkedin.com/in/utkarsh-sharma-86b424383/" target="_blank" rel="noopener"><img src="https://skillicons.dev/icons?i=linkedin" alt=""/> LinkedIn</a>
+      <a class="btn" href="https://github.com/Utkarshsharma962" target="_blank" rel="noopener"><img src="https://skillicons.dev/icons?i=github" alt=""/> GitHub</a>
+      <a class="btn" href="https://leetcode.com/u/UtkarshSharma95/" target="_blank" rel="noopener">LeetCode ↗</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  ⭐ Thanks for visiting — built line by line, like everything else here. <span class="heart">♥</span>
+</footer>
+
+<script>
+  // Tab click -> scroll to section, and scrollspy to keep active tab in sync
+  const tabs = Array.from(document.querySelectorAll('.tab'));
+  const sections = tabs.map(t => document.querySelector(t.dataset.target));
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelector(tab.dataset.target).scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  const spy = () => {
+    let idx = 0;
+    const y = window.scrollY + 120;
+    sections.forEach((sec, i) => { if (sec && sec.offsetTop <= y) idx = i; });
+    tabs.forEach((t,i) => t.classList.toggle('active', i === idx));
+  };
+  document.addEventListener('scroll', spy, {passive:true});
+  spy();
+
+  // Fill gutter line numbers based on each pane's rendered height
+  document.querySelectorAll('.pane').forEach(pane => {
+    const gutter = pane.querySelector('.gutter-line');
+    if (!gutter) return;
+    const lines = Math.ceil(pane.offsetHeight / 25.6);
+    let html = '';
+    for (let i = 1; i <= lines; i++) html += `<span>${i}</span>`;
+    gutter.innerHTML = html;
+  });
+
+  // Typewriter effect in hero terminal
+  const rows = [
+    [['tok-kw','const '],['tok-var','name'],['tok-punc',' = '],['tok-str','"Utkarsh Sharma"'],['tok-punc',';']],
+    [['tok-kw','const '],['tok-var','role'],['tok-punc',' = '],['tok-str','"Aspiring Software Developer"'],['tok-punc',';']],
+    [['tok-com','// full stack · DSA · open source']],
+    [['tok-kw','function '],['tok-var','build'],['tok-punc','() {']],
+    [['tok-punc','  return '],['tok-str','"consistency beats motivation"'],['tok-punc',';']],
+    [['tok-punc','}']],
+  ];
+
+  const container = document.getElementById('typewriter');
+  let r = 0, c = 0, buffer = '';
+
+  function typeNext(){
+    if (r >= rows.length){
+      container.innerHTML = buffer + '<span class="cursor"></span>';
+      return;
+    }
+    const row = rows[r];
+    const full = row.map(seg => seg[1]).join('');
+    if (c <= full.length){
+      // build partial row honoring token spans
+      let remaining = c, partial = '';
+      for (const [cls, text] of row){
+        if (remaining <= 0) break;
+        const take = Math.min(remaining, text.length);
+        partial += `<span class="${cls}">${escapeHtml(text.slice(0, take))}</span>`;
+        remaining -= take;
+      }
+      container.innerHTML = buffer + `<span class="row"><span class="ln">${r+1}</span>${partial}<span class="cursor"></span></span>`;
+      c++;
+      setTimeout(typeNext, 14 + Math.random()*18);
+    } else {
+      buffer += `<span class="row"><span class="ln">${r+1}</span>${full.split('').map((ch,i)=>renderToken(row,i)).join('')}</span>\n`;
+      buffer = rebuildRow(buffer, row, r);
+      r++; c = 0;
+      setTimeout(typeNext, 120);
+    }
+  }
+
+  function rebuildRow(buf, row, index){
+    // simpler: just re-render full colored row and append
+    const rendered = row.map(([cls,text]) => `<span class="${cls}">${escapeHtml(text)}</span>`).join('');
+    const lines = buf.split('\n');
+    lines[lines.length-2] = `<span class="row"><span class="ln">${index+1}</span>${rendered}</span>`;
+    return lines.join('\n');
+  }
+
+  function renderToken(){ return ''; }
+
+  function escapeHtml(str){
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  typeNext();
+</script>
+
+</body>
+</html>
